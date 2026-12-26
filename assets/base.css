@@ -1,0 +1,17 @@
+/* 事務机と帳簿の色。朱色は「AIが手を入れたところ」だけに使う */
+:root { --desk: #b9cec4; --desk-deep: #8fb0a1; --paper: #fff; --rule: #a9c6b8; --ink: #14304a; --soft: #47606f; --stamp: #c8261f; color-scheme: light; }
+* { box-sizing: border-box; margin: 0; padding: 0; min-width: 0; }
+html { scroll-behavior: smooth; }
+body { background: var(--paper); color: var(--ink); font: 400 1rem/1.9 "BIZ UDPGothic", "BIZ UDPゴシック", "Hiragino Sans", "Noto Sans CJK JP", "Noto Sans JP", Meiryo, sans-serif; overflow-wrap: anywhere; }
+h1, h2, h3 { line-height: 1.35; word-break: auto-phrase; text-wrap: balance; }
+p, li, dd { word-break: auto-phrase; }
+a { color: inherit; text-underline-offset: .25em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 3px; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+ul, ol { list-style: none; }
+.wrap { width: min(1120px, 100% - 40px); margin-inline: auto; }
+.btn { display: inline-flex; align-items: center; min-height: 52px; padding: 8px 26px; background: var(--ink); color: #fff; border: 2px solid var(--ink); font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; }
+.btn:hover { background: #fff; color: var(--ink); }
+.btn.sub { background: none; color: var(--ink); }
+.btn.sub:hover { background: var(--ink); color: #fff; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; animation: none !important; } }

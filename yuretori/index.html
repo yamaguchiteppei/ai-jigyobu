@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<title>ゆれとり｜日本語の表記ゆれを見つけてそろえる</title>
+<meta name="description" content="文章のなかで混ざっている書き方を見つけて、まとめてそろえます。文章はどこにも送りません。無料で使えます。">
+<link rel="icon" href="../assets/icon.svg">
+<link rel="stylesheet" href="../assets/base.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="wrap">
+<h1>ゆれとり</h1>
+<p>文章のなかで混ざっている書き方を見つけて、まとめてそろえます。入力した文章はどこにも送りません。</p>
+</div></header>
+<main class="wrap">
+<section class="write" aria-label="文章">
+<label for="text">点検する文章</label>
+<textarea id="text" spellcheck="false" placeholder="ここに文章を貼り付けてください"></textarea>
+<div class="bar">
+<button class="btn" id="copy" type="button" disabled>文章をコピー</button>
+<button class="btn sub" id="undo" type="button" disabled>元に戻す</button>
+<button class="btn sub" id="sample" type="button">例文で試す</button>
+</div>
+<p id="status" role="status"></p>
+</section>
+<section class="found" aria-labelledby="head">
+<h2 id="head">見つかったゆれ</h2>
+<div id="results"></div>
+</section>
+</main>
+<footer><div class="wrap"><p>見つけられるのは、登録した語と決まった型のゆれだけです。意味による書き分け（「とき」と「時」など）は判断しません。</p><p><a href="../">AI事業部</a>がつくり、毎週手入れしています。</p></div></footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+.top { background: var(--desk); padding-block: clamp(36px, 6vw, 72px); }
+.top h1 { font-size: clamp(4rem, 15.5vw, 11.5rem); line-height: 1; letter-spacing: -.05em; margin-left: -.04em; white-space: nowrap; }
+.intro { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 24px 48px; margin-block: clamp(20px, 3vw, 36px); }
+.intro p { font-size: clamp(1.1rem, 1.9vw, 1.35rem); font-weight: 700; max-width: 27em; line-height: 1.8; }
+
+/* 出勤簿 */
+.book { background: var(--paper); border: 2px solid var(--ink); padding: 18px 20px 20px; }
+.book-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 32px; margin-bottom: 12px; }
+.book-head h2 { font-size: 1.35rem; letter-spacing: .3em; }
+.months { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; border: solid var(--rule); border-width: 1px 0 0 1px; background: #edf4f0; }
+.months > li { display: grid; grid-template-rows: 34px repeat(5, 66px); border-right: 1px solid var(--rule); }
+.months h3 { font-size: .9rem; display: grid; place-content: center; border-bottom: 1px solid var(--rule); background: #edf4f0; }
+.months ol { display: contents; }
+.day { display: grid; place-items: center; background: var(--paper); border-bottom: 1px solid var(--rule); font-size: .85rem; color: var(--soft); }
+.day.next { box-shadow: inset 0 0 0 3px var(--ink); color: var(--ink); font-weight: 700; }
+.day.off { text-decoration: line-through; }
+.seal { width: 54px; height: 54px; border: 3px solid var(--stamp); border-radius: 50%; color: var(--stamp); display: grid; grid-template-rows: 1fr 1fr; place-items: center; font-weight: 700; line-height: 1; rotate: -9deg; padding: 5px 0; }
+.seal span { font-size: 1rem; align-self: end; padding-bottom: 3px; }
+.seal time { font-size: .72rem; align-self: start; border-top: 2px solid; padding-top: 3px; width: 100%; text-align: center; }
+.day:nth-of-type(even) .seal { rotate: 6deg; }
+
+main section { padding-block: clamp(52px, 8vw, 96px); }
+main section + section { border-top: 2px solid var(--ink); }
+main h2 { font-size: clamp(1.7rem, 3.6vw, 2.5rem); }
+.cols { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 28px 56px; }
+
+.biz + .biz { margin-top: 56px; }
+.biz h3 { font-size: clamp(2.4rem, 6vw, 4rem); line-height: 1.15; }
+.biz .sum { font-size: 1.12rem; margin-block: 14px 24px; max-width: 34em; }
+.facts { margin-top: 30px; border-top: 1px solid var(--rule); }
+#rules .facts { margin-top: 8px; }
+.facts > div { display: grid; grid-template-columns: 9em minmax(0, 1fr); gap: 4px 20px; padding-block: 12px; border-bottom: 1px solid var(--rule); }
+dt { font-weight: 700; }
+.facts li + li { margin-top: 2px; }
+
+.log > li + li { margin-top: 56px; padding-top: 48px; border-top: 1px solid var(--rule); }
+.log time { font-weight: 700; }
+.log h3 { font-size: 1.45rem; margin-block: 2px 12px; }
+.log p { max-width: 38em; }
+.log ul { margin-top: 14px; padding-left: 1.2em; list-style: square; max-width: 38em; }
+.log ul::marker, .log li::marker { color: var(--desk-deep); }
+.log .to { margin-top: 14px; }
+
+footer { background: var(--ink); color: #fff; padding-block: 44px; }
+footer p { max-width: 44em; }
+footer p + p { margin-top: 10px; }
+footer :focus-visible { outline-color: #fff; }
+
+@media (max-width: 860px) {
+  .cols { grid-template-columns: 1fr; }
+  .book { padding: 14px 12px 12px; }
+  .months { grid-auto-flow: row; }
+  .months > li { grid-template: 58px / 52px repeat(5, 1fr); border-bottom: 1px solid var(--rule); }
+  .months h3, .day { border-bottom: 0; }
+  .months h3 { border-right: 1px solid var(--rule); }
+  .day { border-right: 1px solid var(--rule); }
+  .seal { width: 48px; height: 48px; }
+  .seal span { font-size: .9rem; } .seal time { font-size: .66rem; }
+  .facts > div { grid-template-columns: 1fr; }
+}

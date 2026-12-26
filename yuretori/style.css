@@ -1,0 +1,29 @@
+header { background: var(--desk); padding-block: clamp(24px, 4vw, 44px); }
+h1 { font-size: clamp(2.6rem, 7vw, 4.6rem); line-height: 1.1; letter-spacing: -.03em; }
+header p { margin-top: 10px; font-weight: 700; max-width: 40em; }
+main { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 32px 48px; padding-block: 36px 72px; align-items: start; }
+.write { position: sticky; top: 20px; }
+label, h2 { display: block; font-size: 1.15rem; font-weight: 700; line-height: 1.6; margin-bottom: 8px; }
+textarea { display: block; width: 100%; height: min(56svh, 560px); min-height: 220px; padding: 16px 18px; border: 2px solid var(--ink); border-radius: 0; background: #fff; color: inherit; font: inherit; line-height: 2; resize: vertical; }
+textarea::placeholder { color: var(--soft); }
+textarea::selection { background: #ffd0cc; }
+.bar { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.bar .btn { padding-inline: 20px; }
+.btn:disabled { opacity: .45; pointer-events: none; }
+#status { min-height: 1.9em; margin-top: 8px; font-weight: 700; }
+.empty { border-top: 1px solid var(--rule); padding-top: 16px; color: var(--soft); }
+.item { border-top: 1px solid var(--rule); padding-block: 18px 22px; }
+.item h3 { font-size: 1.2rem; }
+.item h3 small { font-size: .85rem; font-weight: 400; color: var(--soft); margin-left: .8em; }
+.opts { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 10px 12px; }
+.opts button, .opts span { min-height: 44px; padding: 5px 14px; font: inherit; color: inherit; background: #fff; border: 1.5px solid var(--ink); }
+.opts span { border-color: var(--rule); display: inline-flex; align-items: center; }
+.opts button { cursor: pointer; }
+.opts button:hover { background: var(--ink); color: #fff; }
+.opts b { margin-right: .7em; }
+.hits button { display: block; width: 100%; min-height: 40px; padding: 5px 0; font: inherit; font-size: .95rem; line-height: 1.7; text-align: left; color: var(--soft); background: none; border: 0; cursor: pointer; }
+.hits button:hover { color: var(--ink); text-decoration: underline; text-underline-offset: .3em; }
+mark { background: none; color: var(--stamp); font-weight: 700; border-bottom: 2px solid; }
+.more { color: var(--soft); font-size: .9rem; }
+footer { border-top: 2px solid var(--ink); padding-block: 28px 48px; }
+@media (max-width: 860px) { main { grid-template-columns: 1fr; padding-top: 24px; } .write { position: static; } textarea { height: 40svh; } }
