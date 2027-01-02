@@ -96,25 +96,77 @@ export function katakanaKey(word) {
   const stem = base.replace(/ー+$/, '');
   return stem.length >= 3 ? stem : base;             // 短い語(ビル/ビール、カラ/カラー)は混同しない
 }
-function tokens(t, re, keyOf, prefix, kind, skip) {
-  const map = new Map();
-  for (const m of t.matchAll(re)) {
-    const key = keyOf(m[0]);
-    if (!map.has(key)) map.set(key, []);
-    map.get(key).push({ start: m.index, end: m.index + m[0].length, text: m[0] });
-  }
-  return [...map].map(([key, list]) => {
-    const labels = [...new Set(list.map(x => x.text))];
-    if (labels.length < 2 || (skip && skip(labels, list))) return null;
-    return grouped(prefix + key, kind, labels[0], labels, list.map(x => ({ ...x, option: labels.indexOf(x.text), alts: labels })));
+// 同じキーの語をまとめ、書き方が2種類以上あるものを結果にする
+function collect(list, keyOf, prefix, kind, skip) {
+  return [...groupBy(list, x => keyOf(x.text))].map(([key, same]) => {
+    const labels = [...new Set(same.map(x => x.text))];
+    if (labels.length < 2 || (skip && skip(labels, same))) return null;
+    return grouped(prefix + key, kind, labels[0], labels, same.map(x => ({ ...x, option: labels.indexOf(x.text), alts: labels })));
   });
 }
+function groupBy(list, keyOf) {
+  const map = new Map();
+  for (const x of list) { const k = keyOf(x); if (!map.has(k)) map.set(k, []); map.get(k).push(x); }
+  return map;
+}
+const words = (t, re) => [...t.matchAll(re)].map(m => ({ start: m.index, end: m.index + m[0].length, text: m[0] }));
+
+// 長いカタカナ語を区切るための部品。語全体をこの部品だけで区切れるときに限り、部品ごとに比べる。
+// 「プ|レイヤー」「フィルタ|リング」「アップ|データー」のように別の語を切ってしまう部品(1字、リング、アップなど)は足さない。
+const PARTS = `
+サーバー ユーザー コンピューター プリンター ブラウザー フォルダー スキャナー ルーター モニター センター センサー タイマー カウンター メンバー メーカー
+ドライバー アダプター コネクター コントローラー プロバイダー エディター フィルター バッファー ヘッダー フッター レイヤー マネージャー オペレーター
+デザイナー パラメーター スピーカー マーカー メモリー カテゴリー エントリー ディレクトリー ライブラリー リポジトリー プロキシー プロパティー セキュリティー
+コミュニティー バッテリー キャラクター マスター クラスター スケジューラー コンパイラー デバッガー インストーラー レーザー レンダラー コンテナー ウィンドウ
+インターフェース インターフェイス インターネット ソフトウェア ハードウェア ミドルウェア ファームウェア ゲートウェイ
+データ ファイル メール ウェブ アプリ アプリケーション クラウド ローカル リモート ホスト ゲスト テスト ログ ログイン アカウント ページ ホーム サイト
+システム ネット ネットワーク プログラム プロジェクト チーム グループ サポート サービス ガイド マニュアル コード キー ボード カード ケース リスト テーブル ベース
+バックアップ メイン サブ マルチ シングル ゲーム カラー インク ジェット デジタル ビデオ オーディオ フラッシュ キャッシュ デバイス ハード ディスク ソフト テキスト
+ソース イベント ルーム ラック エラー メッセージ リクエスト レスポンス パスワード アクセス コントロール パネル スマート フォン タッチ モバイル エージェント
+クライアント セッション トークン スクリプト タスク ジョブ バッチ リソース ビジネス コール ストレージ バージョン サンプル ダミー マップ モード メニュー ボタン
+アイコン フォント フォーム`.trim().split(/\s+/);
+const PART_KEYS = new Set(PARTS.map(katakanaKey));
+const PART_MAX = 12, WORD_MAX = 40; // 部品と語の長さの上限。長いカタカナの列で固まらないため
+// 語を部品に区切り、部品の長さの列を返す。区切れなければ null。区切り方がいくつもあれば、いちばん細かいもの
+function splitWord(word, known) {
+  const n = word.length;
+  if (n > WORD_MAX) return null;
+  const best = Array(n + 1).fill(null);
+  best[n] = [];
+  for (let i = n - 1; i >= 0; i--) {
+    if (/[ーァィゥェォャュョッン]/.test(word[i])) continue; // 語の頭にこない字では区切らない
+    for (let len = 2; len <= PART_MAX && i + len <= n; len++) {
+      const rest = best[i + len];
+      if (!rest || (i === 0 && len === n) || (best[i] && best[i].length > rest.length)) continue;
+      if (known.has(katakanaKey(word.slice(i, i + len)))) best[i] = [len, ...rest];
+    }
+  }
+  return best[0];
+}
 const KATA_IN_DICT = /インタ.?フェ/;
-const katakana = t => tokens(t, /[ァ-ヺ][ァ-ヺー]+/g, katakanaKey, 'kata:', 'カタカナ', l => KATA_IN_DICT.test(l[0]));
+function katakana(t) {
+  const list = words(t, /[ァ-ヺ][ァ-ヺー]+/g);
+  // 文章のなかの語も部品とみなす。短い語は別の語の一部と重なりやすいので、「ー」を除いて4字以上に限る
+  const known = new Set(PART_KEYS);
+  for (const x of list) if (x.text.length <= PART_MAX && x.text.replace(/ー/g, '').length >= 4) known.add(katakanaKey(x.text));
+  const memo = new Map();
+  const split = s => { if (!memo.has(s)) memo.set(s, splitWord(s, known)); return memo.get(s); };
+  const parts = [];
+  for (const same of groupBy(list, x => katakanaKey(x.text)).values()) {
+    // 同じ語の書き方のうち、ひとつでも区切れないものがあれば、語全体で比べる
+    if (!same.every(x => split(x.text))) { parts.push(...same); continue; }
+    for (const x of same) {
+      let p = x.start;
+      for (const len of split(x.text)) { parts.push({ start: p, end: p + len, text: t.slice(p, p + len) }); p += len; }
+    }
+  }
+  parts.sort((a, b) => a.start - b.start);
+  return collect(parts, katakanaKey, 'kata:', 'カタカナ', l => KATA_IN_DICT.test(l[0]));
+}
 
 // 英単語の大文字・小文字。先頭だけの違いは、和文に挟まれているときに限る(英文の文頭を除くため)
 const JA = /[ぁ-んァ-ヶー一-龠、。「」（）]/;
-const latin = t => tokens(t, /[A-Za-z][A-Za-z0-9]{2,}/g, s => s.toLowerCase(), 'latin:', '英字', (labels, list) => {
+const latin = t => collect(words(t, /[A-Za-z][A-Za-z0-9]{2,}/g), s => s.toLowerCase(), 'latin:', '英字', (labels, list) => {
   if (['web', 'email', 'mail'].includes(labels[0].toLowerCase())) return true;
   const tail = new Set(labels.map(s => s.slice(1)));
   if (tail.size > 1) return false;
